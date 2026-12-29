@@ -938,7 +938,7 @@ class GloverWorld(World):
 
     def construct_localized_garib_list(self) -> None:
         #Filler garibs can be disabled here
-        if (self.garibs_are_filler and self.options.disable_garib_items) or self.multiworld.players == 1:
+        if self.garibs_are_filler and self.options.disable_garib_items:
             return
         
         #Garib Logic
@@ -966,7 +966,9 @@ class GloverWorld(World):
             for _ in range(find_item_data(self, each_garib_name).qty):
                 glover_garib = self.create_item(each_garib_name)
                 self.standard_garib_items.append(glover_garib)
-
+        if self.multiworld.players == 1:
+            # no need to do a separate fill for local garibs; everything is local in a single player multiworld
+            return
         if self.options.item_links.value != []:
             logging.warning("Item Links messes with Garib Local Fills! Skipping local fill step...")
             return
