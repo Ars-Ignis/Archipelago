@@ -1276,7 +1276,7 @@ class GloverWorld(World):
                 boss_unlock_location.place_locked_item(self.create_event(wayroom_name + " Boss Gate"))
 
             #Getting all garibs from non-boss levels opens the last gate
-            if self.options.bonus_levels and not self.options.portalsanity:
+            if self.options.bonus_levels and not self.options.portalsanity and not self.options.open_world_bosslock == 2:
                 bonus_unlock : Location
                 #Makes bonus unlocks happen as vanilla
                 bonus_unlock = Location(player, wayroom_name + ": Three Stars", None, hubroom)
@@ -1549,7 +1549,7 @@ class GloverWorld(World):
             hub_region : Region = self.multiworld.get_region(wayroom_name, self.player)
             render_num : str = str(entry_index + 1)
             if entry_index == 4:
-                render_num = "4"
+                render_num = "Bonus"
             open_gate_item : Item = self.create_event(wayroom_name + " " + render_num + " Gate")
             open_gate_spot : Location = Location(player, wayroom_name + " " + render_num + " Access", None, hub_region)
             hub_region.locations.append(open_gate_spot)
