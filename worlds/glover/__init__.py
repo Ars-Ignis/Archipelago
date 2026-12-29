@@ -1,10 +1,11 @@
 import gc
 import logging
 import math
-from typing import Any, Dict, TextIO
+from typing import Any, Dict, List, TextIO
 
-from BaseClasses import ItemClassification, Location, MultiWorld, Tutorial, Item, Region, Entrance
-from Fill import FillError
+from BaseClasses import ItemClassification, Location, MultiWorld, Tutorial, Item, Region, Entrance, CollectionState, \
+    LocationProgressType
+from Fill import FillError, fill_restrictive, fast_fill
 from Options import Accessibility, OptionError, OptionGroup
 from .MrTipText import generate_tip_table
 from .TrapText import static_trap_name_table, dynamic_trap_name_table, select_trap_item_name
@@ -937,7 +938,7 @@ class GloverWorld(World):
 
     def construct_localized_garib_list(self) -> None:
         #Filler garibs can be disabled here
-        if self.garibs_are_filler and self.options.disable_garib_items:
+        if (self.garibs_are_filler and self.options.disable_garib_items) or self.multiworld.players == 1:
             return
         
         #Garib Logic
@@ -971,6 +972,7 @@ class GloverWorld(World):
             return
         max_fillable : float = min(len(self.garib_locations), len(self.standard_garib_items))
         to_place : int = round(max_fillable * self.percent_of(self.options.garib_local_percent.value))
+        self.random.shuffle(self.standard_garib_items)
         for _ in range(to_place):
             self.local_garib_items.append(self.standard_garib_items.pop())
 
@@ -1690,12 +1692,30 @@ class GloverWorld(World):
 
     def pre_fill(self):
         self.random.shuffle(self.garib_locations)
-        for each_local_garib in self.local_garib_items:
-            local_location = self.garib_locations.pop()
-            try:
-                local_location.place_locked_item(each_local_garib)
-            except:
-                raise FillError("Could not locally fill garibs to garib locations! Start may be too restrictive, plando may be interfering, or Garib Local Percentage may be to high.")
+        unplaced_garib_items: List[Item] = [item for item in self.local_garib_items if item.location is None]
+        if self.garibs_are_filler:
+            unfilled_garib_locations: List[Location] = [loc for loc in self.garib_locations if loc.item is None and
+                                                        loc.progress_type != LocationProgressType.PRIORITY]
+            unplaced_garib_items, unfilled_garib_locations = (
+                fast_fill(self.multiworld, unplaced_garib_items, unfilled_garib_locations))
+            if unplaced_garib_items:
+                logging.warning("Not enough garib locations for local garib filler! Sending excess garib filler into "
+                                "the main item pool.")
+                self.multiworld.itempool.extend(unplaced_garib_items)
+        else:
+            unfilled_garib_locations: List[Location] = [loc for loc in self.garib_locations if loc.item is None and
+                                                        loc.progress_type != LocationProgressType.EXCLUDED and
+                                                        loc.progress_type != LocationProgressType.PRIORITY]
+            base_state: CollectionState = self.multiworld.get_all_state(perform_sweep=False)
+            for unplaced_garib in unplaced_garib_items:
+                base_state.remove(unplaced_garib)
+            base_state.sweep_for_advancements()
+            fill_restrictive(self.multiworld, base_state, unfilled_garib_locations, unplaced_garib_items,
+                             single_player_placement=True, lock=True, allow_partial=True)
+            if unplaced_garib_items:
+                logging.warning("Not enough garib locations for local garib progression! Sending excess garib "
+                                "progression into the main item pool.")
+                self.multiworld.itempool.extend(unplaced_garib_items)
 
     def fill_slot_data(self) -> Dict[str, Any]:
         options = self.build_options()
