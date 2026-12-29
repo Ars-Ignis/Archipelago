@@ -13025,6 +13025,12 @@
 						"mv0": 2,
 						"regionIndex": 25,
 						"trickDifficulty": 0
+					},
+					{
+						"ballRequirement": false,
+						"mv0": 2,
+						"regionIndex": 25,
+						"trickDifficulty": 1
 					}
 				],
 				"I": 26
@@ -14152,8 +14158,37 @@
 					},
 					{
 						"ballRequirement": true,
+						"mv0": 8,
+						"mv1": 26,
+						"mv2": 27,
 						"regionIndex": 24,
 						"trickDifficulty": 0
+					},
+					{
+						"ballRequirement": true,
+						"mv0": 25,
+						"mv1": 3,
+						"mv2": 12,
+						"regionIndex": 24,
+						"trickDifficulty": 0
+					},
+					{
+						"ballRequirement": true,
+						"mv0": 25,
+						"mv1": 3,
+						"mv2": 11,
+						"mv3": 26,
+						"regionIndex": 24,
+						"trickDifficulty": 0
+					},
+					{
+						"ballRequirement": true,
+						"mv0": 25,
+						"mv1": 3,
+						"mv2": 8,
+						"mv3": 14,
+						"regionIndex": 24,
+						"trickDifficulty": 1
 					}
 				],
 				"D": [
@@ -14330,32 +14365,6 @@
 					{
 						"ballRequirement": true,
 						"ck0": "Elevator",
-						"mv0": 11,
-						"mv1": 26,
-						"mv2": 25,
-						"regionIndex": 21,
-						"trickDifficulty": 0
-					},
-					{
-						"ballRequirement": true,
-						"mv0": 25,
-						"mv1": 8,
-						"mv2": 13,
-						"regionIndex": 21,
-						"trickDifficulty": 0
-					},
-					{
-						"ballRequirement": true,
-						"mv0": 25,
-						"mv1": 8,
-						"mv2": 32,
-						"regionIndex": 21,
-						"trickDifficulty": 0
-					},
-					{
-						"ballRequirement": true,
-						"mv0": 25,
-						"mv1": 12,
 						"regionIndex": 21,
 						"trickDifficulty": 0
 					}
@@ -15338,13 +15347,6 @@
 					},
 					{
 						"ballRequirement": true,
-						"mv0": 8,
-						"mv1": 15,
-						"regionIndex": 23,
-						"trickDifficulty": 0
-					},
-					{
-						"ballRequirement": true,
 						"mv0": 25,
 						"mv1": 12,
 						"mv2": 27,
@@ -15355,13 +15357,7 @@
 						"ballRequirement": true,
 						"mv0": 11,
 						"mv1": 27,
-						"regionIndex": 23,
-						"trickDifficulty": 0
-					},
-					{
-						"ballRequirement": true,
-						"mv0": 10,
-						"mv1": 27,
+						"mv2": 25,
 						"regionIndex": 23,
 						"trickDifficulty": 0
 					}
